@@ -1,5 +1,5 @@
 async function loadData() {
-  const res = await fetch("../output.json");
+  const res = await fetch("scrapper/output.json");
   const data = await res.json();
   return data;
 }
@@ -7,9 +7,14 @@ async function loadData() {
 function update_detail(x) {
   let detail = document.querySelector("section#detail")
   let section = detail.children[1].children
+  // let pdf_download = `https://drive.google.com/uc?export=download&id=${x.pdf.split("/")[5]}`
+  let pdf_download = x.pdf
   detail.children[0].src = x.cover
   section[0].innerText = x.title
   section[1].innerText = `Form ${x.grade}\n${x.type}\n${x.syllabus}\n${x.size}MB\n${x.cover}\n${x.pdf}`
+  section[1].href = pdf_download
+  section[1].target = "_blank"
+  section[1].rel = "noopener"
 }
 
 const data = await loadData();
