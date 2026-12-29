@@ -222,7 +222,7 @@ function applyFilters() {
   }
 
   state.filtered = results;
-  el("sectionTitle").textContent = state.view === "bookmarks" ? "Saved textbooks" : state.view === "browse" ? "Browse library" : "All textbooks";
+  el("sectionTitle").textContent = state.view === "bookmarks" ? "Saved textbooks" : "All textbooks";
   renderBooks(results);
   updateCount(results);
 }
@@ -244,19 +244,17 @@ function select(book, showOnMobile = false) {
   el("detailCover").onerror = () => { el("detailCover").onerror = null; el("detailCover").src = FALLBACK_COVER; };
   el("detailTitle").textContent = book.title || "Untitled textbook";
   const meta = [
-    ["⌂", book.grade ? `Form ${book.grade}` : "Form not specified"],
-    ["▤", book.type || "Type not specified"],
-    ["▦", book.syllabus || "Curriculum not specified"],
-    ["▧", formatSize(book.size)],
+    book.grade ? `Form ${book.grade}` : "Form not specified",
+    book.type || "Type not specified",
+    book.syllabus || "Curriculum not specified",
+    formatSize(book.size),
   ];
   el("detailMeta").replaceChildren();
-  meta.forEach(([icon, label]) => {
+  meta.forEach((label) => {
     const line = document.createElement("span");
-    const symbol = document.createElement("b");
-    symbol.textContent = icon;
     const text = document.createElement("span");
     text.textContent = label;
-    line.append(symbol, text);
+    line.append(text);
     el("detailMeta").append(line);
   });
   el("detailTable").innerHTML = [

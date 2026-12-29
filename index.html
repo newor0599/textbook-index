@@ -6,9 +6,6 @@
   <meta name="theme-color" content="#10151b">
   <meta name="description" content="Search and access Malaysia school textbooks in seconds.">
   <title>Malaysia Textbooks Indexer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2/dist/fuse.min.js" defer></script>
   <script type="module" src="script.js"></script>
@@ -16,7 +13,7 @@
 <body>
   <header class="mobile-header">
     <a class="brand" href="#" aria-label="Malaysia Textbooks Indexer home">
-      <span class="brand-mark" aria-hidden="true">▤</span>
+      <span class="brand-mark" aria-hidden="true"><img src="favicon.ico"></img></span>
       <span>Malaysia<br>Textbooks Indexer</span>
     </a>
     <button class="icon-button menu-button" id="menuButton" aria-label="Open navigation" aria-expanded="false">☰</button>
@@ -24,28 +21,20 @@
 
   <aside class="sidebar" id="sidebar">
     <a class="brand sidebar-brand" href="#" aria-label="Malaysia Textbooks Indexer home">
-      <span class="brand-mark" aria-hidden="true">▤</span>
+      <span class="brand-mark" aria-hidden="true"><img src="favicon.ico"/></span>
       <span>Malaysia<br>Textbooks Indexer</span>
     </a>
     <nav class="side-nav" aria-label="Main navigation">
       <button class="nav-item active" data-view="home"><span>⌂</span>Home</button>
-      <button class="nav-item" data-view="browse"><span>▣</span>Browse</button>
       <button class="nav-item" data-view="bookmarks"><span>☆</span>Bookmarks <span class="nav-count" id="bookmarkCount">0</span></button>
     </nav>
     <div class="sidebar-note">
-      <span class="eyebrow">THE LIBRARY</span>
+      <span class="eyebrow">TEXTBOOK INDEXED</span>
       <strong id="sidebarBookCount">356</strong>
-      <span>textbooks indexed</span>
     </div>
   </aside>
 
   <main class="main">
-    <section class="intro">
-      <div class="eyebrow">YOUR DIGITAL SCHOOL LIBRARY</div>
-      <h1>Find your next <span>textbook.</span></h1>
-      <p>Search and access Malaysia school textbooks in seconds.</p>
-    </section>
-
     <section class="toolbar" aria-label="Search and filter textbooks">
       <label class="search-box">
         <span aria-hidden="true">⌕</span>
@@ -119,26 +108,24 @@
         </div>
         <div class="detail-actions">
           <a class="primary-button" id="downloadButton" href="#" target="_blank" rel="noopener noreferrer">↓ <span>Download textbook</span></a>
-          <button class="secondary-button" id="shareButton" aria-label="Share textbook" title="Share textbook">↗</button>
+          <button class="secondary-button" id="shareButton" aria-label="Share textbook" title="Share textbook">⧉</button>
           <button class="secondary-button" id="bookmarkButton" aria-label="Bookmark textbook" title="Bookmark textbook">☆</button>
         </div>
         <section class="detail-section">
-          <div class="section-title"><span>↗</span><h3>Resources</h3></div>
+          <div class="section-title"><span>⛃</span><h3>Resources</h3></div>
           <a class="resource-link" id="coverLink" href="#" target="_blank" rel="noopener noreferrer" hidden>View book cover <span>↗</span></a>
           <a class="resource-link" id="pdfLink" href="#" target="_blank" rel="noopener noreferrer">Open PDF source <span>↗</span></a>
         </section>
         <section class="detail-section">
-          <div class="section-title"><span>ⓘ</span><h3>Information</h3></div>
+          <div class="section-title"><span>ℹ</span><h3>Information</h3></div>
           <dl class="detail-table" id="detailTable"></dl>
         </section>
       </aside>
     </div>
-    <footer class="footer"><span>Malaysia Textbooks Indexer</span><span>Data sourced from the indexed library</span></footer>
   </main>
 
   <nav class="mobile-nav" aria-label="Mobile navigation">
     <button class="mobile-nav-item active" data-view="home"><span>⌂</span>Home</button>
-    <button class="mobile-nav-item" data-view="browse"><span>▣</span>Browse</button>
     <button class="mobile-nav-item" data-view="bookmarks"><span>☆</span>Saved</button>
   </nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
