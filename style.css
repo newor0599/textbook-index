@@ -120,6 +120,13 @@ select { height: 42px; min-width: 124px; padding: 0 32px 0 12px; color: #dce4eb;
 }
 @media (max-width: 760px) {
   .sidebar { display: none; }
+  .sidebar.mobile-open {
+    position: fixed; z-index: 18; inset: 66px auto 65px 0; display: flex;
+    width: min(280px, 86vw); padding: 20px 16px; box-shadow: 18px 0 45px #0008;
+  }
+  .sidebar.mobile-open .sidebar-brand { display: none; }
+  .sidebar.mobile-open .side-nav { margin-top: 4px; }
+  .sidebar.mobile-open .sidebar-note { margin-top: auto; }
   .mobile-header { position: sticky; z-index: 15; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: #151c24; border-bottom: 1px solid #26313c; }
   .brand-mark { width: 36px; height: 36px; font-size: 30px; }
   .menu-button { width: 40px; height: 40px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 8px; font-size: 20px; }
