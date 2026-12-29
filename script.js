@@ -1,5 +1,6 @@
 const DATA_URL = "scrapper/output.json";
 const FALLBACK_COVER = "nocover.jpg";
+const BOOKMARK_STORAGE_KEY = "textbook-index:bookmarks:v1";
 
 const state = {
   books: [],
@@ -17,6 +18,38 @@ const state = {
 };
 
 const el = (id) => document.getElementById(id);
+
+function bookmarkKey(book) {
+  if (book.pdf) return `pdf:${book.pdf}`;
+  return `book:${[
+    book.title,
+    book.grade,
+    book.type,
+    book.syllabus,
+    book.size,
+  ].map((value) => String(value ?? "").trim().toLocaleLowerCase()).join("|")}`;
+}
+
+function loadBookmarks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(BOOKMARK_STORAGE_KEY) || "[]");
+    return new Set(Array.isArray(saved) ? saved.filter((key) => typeof key === "string") : []);
+  } catch (error) {
+    console.warn("Could not load saved bookmarks from localStorage:", error);
+    return new Set();
+  }
+}
+
+function persistBookmarks() {
+  try {
+    localStorage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify([...state.bookmarks]));
+    return true;
+  } catch (error) {
+    console.warn("Could not save bookmarks to localStorage:", error);
+    return false;
+  }
+}
+
 const escapeText = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 }[char]));
@@ -173,7 +206,7 @@ function applyFilters() {
   if (state.filters.syllabus.size) {
     results = results.filter((book) => state.filters.syllabus.has(String(book.syllabus)));
   }
-  if (state.view === "bookmarks") results = results.filter((book) => state.bookmarks.has(book));
+  if (state.view === "bookmarks") results = results.filter((book) => state.bookmarks.has(bookmarkKey(book)));
 
   const [sortField, sortDirection] = el("sortBy").value.split("-");
   if (sortField !== "default") {
@@ -232,7 +265,7 @@ function select(book, showOnMobile = false) {
     ["Curriculum", escapeText(book.syllabus || "Not specified")],
     ["File size", escapeText(formatSize(book.size))],
   ].map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join("");
-  const saved = state.bookmarks.has(book);
+  const saved = state.bookmarks.has(bookmarkKey(book));
   el("bookmarkButton").classList.toggle("bookmarked", saved);
   el("bookmarkButton").textContent = saved ? "★" : "☆";
   el("bookmarkButton").setAttribute("aria-label", saved ? "Remove bookmark" : "Bookmark textbook");
@@ -301,11 +334,16 @@ function bindEvents() {
   });
   el("bookmarkButton").addEventListener("click", () => {
     if (!state.selected) return;
-    if (state.bookmarks.has(state.selected)) state.bookmarks.delete(state.selected);
-    else state.bookmarks.add(state.selected);
+    const key = bookmarkKey(state.selected);
+    if (state.bookmarks.has(key)) state.bookmarks.delete(key);
+    else state.bookmarks.add(key);
+
+    const saved = persistBookmarks();
     select(state.selected);
     applyFilters();
-    notify(state.bookmarks.has(state.selected) ? "Added to bookmarks" : "Removed from bookmarks");
+    notify(saved
+      ? (state.bookmarks.has(key) ? "Added to bookmarks" : "Removed from bookmarks")
+      : "Bookmark changed for this session; storage is unavailable");
   });
   el("shareButton").addEventListener("click", async () => {
     if (!state.selected) return;
@@ -343,6 +381,7 @@ async function init() {
     if (!response.ok) throw new Error(`Could not load textbook data (${response.status})`);
     const payload = await response.json();
     state.books = Array.isArray(payload.books) ? payload.books : [];
+    state.bookmarks = loadBookmarks();
     if (typeof Fuse !== "undefined") {
       state.fuse = new Fuse(state.books, { keys: ["title", "type", "syllabus"], threshold: .32, ignoreLocation: true });
     }
