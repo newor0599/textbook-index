@@ -8,6 +8,11 @@ const state = {
   view: "home",
   layout: "list",
   bookmarks: new Set(),
+  filters: {
+    grade: new Set(),
+    type: new Set(),
+    syllabus: new Set(),
+  },
   fuse: null,
 };
 
@@ -28,15 +33,37 @@ function formatSize(size) {
 function populateFilters(books) {
   const types = [...new Set(books.map((book) => book.type).filter(Boolean))].sort();
   const syllabuses = [...new Set(books.map((book) => book.syllabus).filter(Boolean))].sort();
-  for (const [id, values] of [["typeFilter", types], ["syllabusFilter", syllabuses]]) {
-    const select = el(id);
-    for (const value of values) {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = value;
-      select.append(option);
-    }
-  }
+  renderFilterPills("typeFilter", "type", types);
+  renderFilterPills("syllabusFilter", "syllabus", syllabuses);
+}
+
+function renderFilterPills(containerId, group, values) {
+  const container = el(containerId);
+  container.replaceChildren();
+  values.forEach((value) => {
+    const pill = document.createElement("button");
+    pill.type = "button";
+    pill.className = "filter-pill";
+    pill.dataset.filterGroup = group;
+    pill.dataset.filterValue = String(value);
+    pill.textContent = value;
+    pill.setAttribute("aria-pressed", String(state.filters[group].has(String(value))));
+    pill.addEventListener("click", () => toggleFilter(group, String(value), pill));
+    container.append(pill);
+  });
+}
+
+function toggleFilter(group, value, pill) {
+  const selected = state.filters[group];
+  if (selected.has(value)) selected.delete(value);
+  else selected.add(value);
+  pill.setAttribute("aria-pressed", String(selected.has(value)));
+  applyFilters();
+}
+
+function clearFilterSelections() {
+  Object.values(state.filters).forEach((selected) => selected.clear());
+  document.querySelectorAll(".filter-pill").forEach((pill) => pill.setAttribute("aria-pressed", "false"));
 }
 
 function renderBooks(books) {
@@ -128,9 +155,6 @@ function updateCount(books) {
 
 function applyFilters() {
   const query = el("search").value.trim();
-  const grade = el("gradeFilter").value;
-  const type = el("typeFilter").value;
-  const syllabus = el("syllabusFilter").value;
   const normalizedQuery = query.toLocaleLowerCase();
   let results = query
     ? state.fuse
@@ -139,19 +163,31 @@ function applyFilters() {
         .some((value) => String(value || "").toLocaleLowerCase().includes(normalizedQuery)))
     : [...state.books];
 
-  if (grade) results = results.filter((book) => String(book.grade) === grade);
-  if (type) results = results.filter((book) => book.type === type);
-  if (syllabus) results = results.filter((book) => book.syllabus === syllabus);
+  // Multiple values within one group use OR; different groups are combined with AND.
+  if (state.filters.grade.size) {
+    results = results.filter((book) => state.filters.grade.has(String(book.grade)));
+  }
+  if (state.filters.type.size) {
+    results = results.filter((book) => state.filters.type.has(String(book.type)));
+  }
+  if (state.filters.syllabus.size) {
+    results = results.filter((book) => state.filters.syllabus.has(String(book.syllabus)));
+  }
   if (state.view === "bookmarks") results = results.filter((book) => state.bookmarks.has(book));
-  if (el("sortBy").value !== "relevance") {
-    const sort = el("sortBy").value;
+
+  const [sortField, sortDirection] = el("sortBy").value.split("-");
+  if (sortField !== "default") {
+    const direction = sortDirection === "desc" ? -1 : 1;
     results.sort((a, b) => {
-      if (sort === "title") return String(a.title).localeCompare(String(b.title));
-      if (sort === "grade") return Number(a.grade || 0) - Number(b.grade || 0);
-      if (sort === "size") return Number(a.size || 0) - Number(b.size || 0);
-      return 0;
+      let comparison = 0;
+      if (sortField === "title") comparison = String(a.title || "").localeCompare(String(b.title || ""));
+      if (sortField === "grade") comparison = Number(a.grade || 0) - Number(b.grade || 0);
+      if (sortField === "size") comparison = Number(a.size || 0) - Number(b.size || 0);
+      if (comparison === 0) comparison = String(a.title || "").localeCompare(String(b.title || ""));
+      return comparison * direction;
     });
   }
+
   state.filtered = results;
   el("sectionTitle").textContent = state.view === "bookmarks" ? "Saved textbooks" : state.view === "browse" ? "Browse library" : "All textbooks";
   renderBooks(results);
@@ -241,12 +277,20 @@ function setLayout(layout) {
 }
 
 function bindEvents() {
-  ["search", "gradeFilter", "typeFilter", "syllabusFilter", "sortBy"].forEach((id) => {
+  // Form pills are present in the HTML, so bind their toggle handlers here.
+  el("gradeFilter").querySelectorAll(".filter-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      toggleFilter("grade", pill.dataset.filterValue, pill);
+    });
+  });
+
+  ["search", "sortBy"].forEach((id) => {
     el(id).addEventListener(id === "search" ? "input" : "change", applyFilters);
   });
   el("clearFilters").addEventListener("click", () => {
-    ["search", "gradeFilter", "typeFilter", "syllabusFilter"].forEach((id) => { el(id).value = ""; });
-    el("sortBy").value = "relevance";
+    el("search").value = "";
+    clearFilterSelections();
+    el("sortBy").value = "default";
     applyFilters();
     el("search").focus();
   });
