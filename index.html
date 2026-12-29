@@ -52,28 +52,44 @@
         <input id="search" type="search" placeholder="Search by book title..." autocomplete="off">
         <kbd>/</kbd>
       </label>
-      <div class="filter-row">
-        <select id="gradeFilter" aria-label="Filter by form">
-          <option value="">All forms</option>
-          <option value="1">Form 1</option><option value="2">Form 2</option>
-          <option value="3">Form 3</option><option value="4">Form 4</option>
-          <option value="5">Form 5</option><option value="6">Form 6</option>
-        </select>
-        <select id="typeFilter" aria-label="Filter by book type">
-          <option value="">All types</option>
-        </select>
-        <select id="syllabusFilter" aria-label="Filter by syllabus">
-          <option value="">All curricula</option>
-        </select>
-        <select id="sortBy" aria-label="Sort textbooks">
-          <option value="relevance">Sort: Default</option>
-          <option value="title">Title: A–Z</option>
-          <option value="grade">Form: Low to high</option>
-          <option value="size">Size: Small to large</option>
-        </select>
-        <div class="view-switch" role="group" aria-label="Layout">
-          <button class="view-button active" id="listView" aria-label="List view" aria-pressed="true">☷</button>
-          <button class="view-button" id="gridView" aria-label="Grid view" aria-pressed="false">▦</button>
+      <div class="filter-panel">
+        <div class="filter-groups">
+          <section class="filter-group" aria-labelledby="formFilterLabel">
+            <h3 class="filter-label" id="formFilterLabel">FORM</h3>
+            <div class="filter-pills" id="gradeFilter" role="group" aria-label="Filter by form">
+              <button class="filter-pill" type="button" data-filter-group="grade" data-filter-value="1" aria-pressed="false">Form 1</button>
+              <button class="filter-pill" type="button" data-filter-group="grade" data-filter-value="2" aria-pressed="false">Form 2</button>
+              <button class="filter-pill" type="button" data-filter-group="grade" data-filter-value="3" aria-pressed="false">Form 3</button>
+              <button class="filter-pill" type="button" data-filter-group="grade" data-filter-value="4" aria-pressed="false">Form 4</button>
+              <button class="filter-pill" type="button" data-filter-group="grade" data-filter-value="5" aria-pressed="false">Form 5</button>
+              <button class="filter-pill" type="button" data-filter-group="grade" data-filter-value="6" aria-pressed="false">Form 6</button>
+            </div>
+          </section>
+          <section class="filter-group" aria-labelledby="typeFilterLabel">
+            <h3 class="filter-label" id="typeFilterLabel">TYPE</h3>
+            <div class="filter-pills" id="typeFilter" role="group" aria-label="Filter by book type"></div>
+          </section>
+          <section class="filter-group" aria-labelledby="syllabusFilterLabel">
+            <h3 class="filter-label" id="syllabusFilterLabel">CURRICULUM</h3>
+            <div class="filter-pills" id="syllabusFilter" role="group" aria-label="Filter by curriculum"></div>
+          </section>
+        </div>
+        <div class="filter-controls">
+          <label class="sort-control" for="sortBy">Sort by
+            <select id="sortBy">
+              <option value="default">Default order</option>
+              <option value="title-asc">Title: A–Z</option>
+              <option value="title-desc">Title: Z–A</option>
+              <option value="grade-asc">Form: Low to high</option>
+              <option value="grade-desc">Form: High to low</option>
+              <option value="size-asc">Size: Small to large</option>
+              <option value="size-desc">Size: Large to small</option>
+            </select>
+          </label>
+          <div class="view-switch" role="group" aria-label="Layout">
+            <button class="view-button active" id="listView" aria-label="List view" aria-pressed="true">☷</button>
+            <button class="view-button" id="gridView" aria-label="Grid view" aria-pressed="false">▦</button>
+          </div>
         </div>
       </div>
     </section>
