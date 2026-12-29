@@ -1,79 +1,311 @@
-async function loadData() {
-  const res = await fetch("scrapper/output.json");
-  const data = await res.json();
-  return data;
+const DATA_URL = "scrapper/output.json";
+const FALLBACK_COVER = "nocover.jpg";
+
+const state = {
+  books: [],
+  filtered: [],
+  selected: null,
+  view: "home",
+  layout: "list",
+  bookmarks: new Set(),
+  fuse: null,
+};
+
+const el = (id) => document.getElementById(id);
+const escapeText = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[char]));
+
+function coverFor(book) {
+  return book.cover || FALLBACK_COVER;
 }
 
-function update_detail(x) {
-  let detail = document.querySelector("section#detail")
-  let section = detail.children[1].children
-  // let pdf_download = `https://drive.google.com/uc?export=download&id=${x.pdf.split("/")[5]}`
-  let pdf_download = x.pdf
-  detail.children[0].src = x.cover
-  section[0].innerText = x.title
-  section[1].innerText = `Form ${x.grade}\n${x.type}\n${x.syllabus}\n${x.size}MB\n${x.cover}\n${x.pdf}`
-  section[1].href = pdf_download
-  section[1].target = "_blank"
-  section[1].rel = "noopener"
+function formatSize(size) {
+  const value = Number(size);
+  return Number.isFinite(value) ? `${Number(value.toFixed(1))} MB` : "Size unavailable";
 }
 
-const data = await loadData();
-const books = data.books
-let detail = document.querySelector("section#detail")
-var scale = 100
-detail.children[0].style.maxHeight = `60vh`
-detail.children[0].style.maxWidth = `25vw`
-books.forEach((x) => {
-  var section = document.createElement("section")
-  var img = document.createElement("img")
-  var title = document.createElement("a")
-  var info = document.createElement("a")
-
-  img.src = x.cover
-  img.width = 1 * scale
-  img.height = 1.414 * scale
-  img.onerror = () => {
-    img.src = "nocover.jpg";
-  };
-
-  title.innerText = x.title
-  info.innerText = `Form ${x.grade}\n${x.type}\n${x.syllabus}\n${x.size}MB`
-
-  title.id = 'title'
-  info.id = 'info'
-
-  section.id = "book"
-  section.appendChild(img)
-  section.appendChild(title)
-  section.appendChild(info)
-  section.onclick = () => update_detail({ ...x, ...{ "cover": img.src } })
-  document.querySelector("section#books").appendChild(section)
-})
-
-const fuse = new Fuse(books, {
-  keys: ["title"],
-  threshold: 0.3,
-  ignoreLocation: true,
-  useExtendedSearch: true,
-  findAllMatches: true,
-});
-function searchBooks(query) {
-  const results = fuse.search(query);
-  return results.map(r => r.item);
+function populateFilters(books) {
+  const types = [...new Set(books.map((book) => book.type).filter(Boolean))].sort();
+  const syllabuses = [...new Set(books.map((book) => book.syllabus).filter(Boolean))].sort();
+  for (const [id, values] of [["typeFilter", types], ["syllabusFilter", syllabuses]]) {
+    const select = el(id);
+    for (const value of values) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      select.append(option);
+    }
+  }
 }
 
-document.querySelector("input#search").addEventListener("input", e => {
-  var html_books = document.querySelectorAll("section#book")
-  if (e.target.value.length === 0) {
-    html_books.forEach((x) => {
-      x.style.display = "flex";
-    })
+function renderBooks(books) {
+  const container = el("books");
+  container.replaceChildren();
+  if (!books.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = state.view === "bookmarks"
+      ? "No saved textbooks yet. Bookmark a book to keep it here."
+      : "No textbooks match these filters. Try another search.";
+    container.append(empty);
     return;
   }
 
-  const results = searchBooks(e.target.value);
-  const resultSet = new Set(results.map(r => r.title));
-  html_books.forEach((el) => {
-    el.style.display = resultSet.has(el.children[1].innerText) ? "flex" : "none";
+  const fragment = document.createDocumentFragment();
+  books.forEach((book) => {
+    const index = state.books.indexOf(book);
+    const card = document.createElement("article");
+    card.className = `book-card${state.selected === book ? " selected" : ""}`;
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `View details for ${book.title}`);
+
+    const cover = document.createElement("img");
+    cover.className = "book-cover";
+    cover.src = coverFor(book);
+    cover.alt = `Cover of ${book.title}`;
+    cover.loading = "lazy";
+    cover.onerror = () => { cover.onerror = null; cover.src = FALLBACK_COVER; };
+
+    const main = document.createElement("div");
+    main.className = "book-main";
+    const title = document.createElement("div");
+    title.className = "book-title";
+    title.textContent = book.title || "Untitled textbook";
+
+    const tags = document.createElement("div");
+    tags.className = "book-tags";
+    [book.grade ? `Form ${book.grade}` : null, book.type, book.syllabus]
+      .filter(Boolean).forEach((value) => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = value;
+        tags.append(tag);
+      });
+    main.append(title, tags);
+
+    const tail = document.createElement("div");
+    tail.className = "book-tail";
+    const size = document.createElement("span");
+    size.className = "book-size";
+    size.textContent = formatSize(book.size);
+    const download = document.createElement("a");
+    download.className = "card-download";
+    download.href = book.pdf || "#";
+    download.target = "_blank";
+    download.rel = "noopener noreferrer";
+    download.title = "Open textbook PDF";
+    download.setAttribute("aria-label", `Open PDF for ${book.title}`);
+    download.textContent = "↓";
+    download.addEventListener("click", (event) => {
+      if (!book.pdf) event.preventDefault();
+      event.stopPropagation();
+    });
+    tail.append(size, download);
+
+    card.append(cover, main, tail);
+    const selectBook = () => select(book, true);
+    card.addEventListener("click", selectBook);
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        selectBook();
+      }
+    });
+    card.dataset.index = String(index);
+    fragment.append(card);
   });
-});
+  container.append(fragment);
+}
+
+function updateCount(books) {
+  const count = books.length;
+  el("resultCount").textContent = `${count.toLocaleString()} of ${state.books.length.toLocaleString()} textbooks`;
+  el("sidebarBookCount").textContent = state.books.length.toLocaleString();
+  el("bookmarkCount").textContent = state.bookmarks.size.toLocaleString();
+}
+
+function applyFilters() {
+  const query = el("search").value.trim();
+  const grade = el("gradeFilter").value;
+  const type = el("typeFilter").value;
+  const syllabus = el("syllabusFilter").value;
+  let results = query && state.fuse
+    ? state.fuse.search(query).map((result) => result.item)
+    : [...state.books];
+
+  if (grade) results = results.filter((book) => String(book.grade) === grade);
+  if (type) results = results.filter((book) => book.type === type);
+  if (syllabus) results = results.filter((book) => book.syllabus === syllabus);
+  if (state.view === "bookmarks") results = results.filter((book) => state.bookmarks.has(book));
+  if (el("sortBy").value !== "relevance") {
+    const sort = el("sortBy").value;
+    results.sort((a, b) => {
+      if (sort === "title") return String(a.title).localeCompare(String(b.title));
+      if (sort === "grade") return Number(a.grade || 0) - Number(b.grade || 0);
+      if (sort === "size") return Number(a.size || 0) - Number(b.size || 0);
+      return 0;
+    });
+  }
+  state.filtered = results;
+  el("sectionTitle").textContent = state.view === "bookmarks" ? "Saved textbooks" : state.view === "browse" ? "Browse library" : "All textbooks";
+  renderBooks(results);
+  updateCount(results);
+}
+
+function setDetailLinks(book) {
+  el("downloadButton").href = book.pdf || "#";
+  el("downloadButton").style.opacity = book.pdf ? "1" : ".45";
+  el("downloadButton").setAttribute("aria-disabled", String(!book.pdf));
+  el("pdfLink").href = book.pdf || "#";
+  el("pdfLink").hidden = !book.pdf;
+  el("coverLink").href = book.cover || "#";
+  el("coverLink").hidden = !book.cover;
+}
+
+function select(book, showOnMobile = false) {
+  state.selected = book;
+  el("detailCover").src = coverFor(book);
+  el("detailCover").alt = `Cover of ${book.title}`;
+  el("detailCover").onerror = () => { el("detailCover").onerror = null; el("detailCover").src = FALLBACK_COVER; };
+  el("detailTitle").textContent = book.title || "Untitled textbook";
+  const meta = [
+    ["⌂", book.grade ? `Form ${book.grade}` : "Form not specified"],
+    ["▤", book.type || "Type not specified"],
+    ["▦", book.syllabus || "Curriculum not specified"],
+    ["▧", formatSize(book.size)],
+  ];
+  el("detailMeta").replaceChildren();
+  meta.forEach(([icon, label]) => {
+    const line = document.createElement("span");
+    const symbol = document.createElement("b");
+    symbol.textContent = icon;
+    const text = document.createElement("span");
+    text.textContent = label;
+    line.append(symbol, text);
+    el("detailMeta").append(line);
+  });
+  el("detailTable").innerHTML = [
+    ["Level", book.grade ? `Form ${escapeText(book.grade)}` : "Not specified"],
+    ["Type", escapeText(book.type || "Not specified")],
+    ["Curriculum", escapeText(book.syllabus || "Not specified")],
+    ["File size", escapeText(formatSize(book.size))],
+  ].map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join("");
+  const saved = state.bookmarks.has(book);
+  el("bookmarkButton").classList.toggle("bookmarked", saved);
+  el("bookmarkButton").textContent = saved ? "★" : "☆";
+  el("bookmarkButton").setAttribute("aria-label", saved ? "Remove bookmark" : "Bookmark textbook");
+  setDetailLinks(book);
+  document.querySelectorAll(".book-card").forEach((card) => {
+    card.classList.toggle("selected", Number(card.dataset.index) === state.books.indexOf(book));
+  });
+  if (showOnMobile && window.matchMedia("(max-width: 760px)").matches) {
+    document.body.classList.add("show-detail");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+}
+
+function notify(message) {
+  const toast = el("toast");
+  toast.textContent = message;
+  toast.classList.add("visible");
+  window.clearTimeout(notify.timer);
+  notify.timer = window.setTimeout(() => toast.classList.remove("visible"), 2200);
+}
+
+function setView(view) {
+  state.view = view;
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.view === view);
+  });
+  document.body.classList.remove("show-detail");
+  applyFilters();
+}
+
+function setLayout(layout) {
+  state.layout = layout;
+  el("books").classList.toggle("grid-layout", layout === "grid");
+  el("books").classList.toggle("list-layout", layout === "list");
+  el("listView").classList.toggle("active", layout === "list");
+  el("gridView").classList.toggle("active", layout === "grid");
+  el("listView").setAttribute("aria-pressed", String(layout === "list"));
+  el("gridView").setAttribute("aria-pressed", String(layout === "grid"));
+}
+
+function bindEvents() {
+  ["search", "gradeFilter", "typeFilter", "syllabusFilter", "sortBy"].forEach((id) => {
+    el(id).addEventListener(id === "search" ? "input" : "change", applyFilters);
+  });
+  el("clearFilters").addEventListener("click", () => {
+    ["search", "gradeFilter", "typeFilter", "syllabusFilter"].forEach((id) => { el(id).value = ""; });
+    el("sortBy").value = "relevance";
+    applyFilters();
+    el("search").focus();
+  });
+  el("listView").addEventListener("click", () => setLayout("list"));
+  el("gridView").addEventListener("click", () => setLayout("grid"));
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.addEventListener("click", () => setView(button.dataset.view));
+  });
+  el("bookmarkButton").addEventListener("click", () => {
+    if (!state.selected) return;
+    if (state.bookmarks.has(state.selected)) state.bookmarks.delete(state.selected);
+    else state.bookmarks.add(state.selected);
+    select(state.selected);
+    applyFilters();
+    notify(state.bookmarks.has(state.selected) ? "Added to bookmarks" : "Removed from bookmarks");
+  });
+  el("shareButton").addEventListener("click", async () => {
+    if (!state.selected) return;
+    const url = state.selected.pdf || window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: state.selected.title, url });
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(url); notify("Textbook link copied"); }
+      else notify("Sharing is unavailable in this browser");
+    } catch (error) {
+      if (error.name !== "AbortError") notify("Unable to share this textbook");
+    }
+  });
+  el("backToList").addEventListener("click", () => document.body.classList.remove("show-detail"));
+  el("menuButton").addEventListener("click", () => {
+    const active = el("menuButton").getAttribute("aria-expanded") === "true";
+    el("menuButton").setAttribute("aria-expanded", String(!active));
+    el("sidebar").classList.toggle("mobile-open", !active);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+      event.preventDefault(); el("search").focus();
+    }
+    if (event.key === "Escape") {
+      document.body.classList.remove("show-detail");
+      el("sidebar").classList.remove("mobile-open");
+      el("menuButton").setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+async function init() {
+  bindEvents();
+  try {
+    const response = await fetch(DATA_URL);
+    if (!response.ok) throw new Error(`Could not load textbook data (${response.status})`);
+    const payload = await response.json();
+    state.books = Array.isArray(payload.books) ? payload.books : [];
+    if (typeof Fuse !== "undefined") {
+      state.fuse = new Fuse(state.books, { keys: ["title", "type", "syllabus"], threshold: .32, ignoreLocation: true });
+    }
+    populateFilters(state.books);
+    if (state.books.length) select(state.books[0]);
+    applyFilters();
+    const total = Number(payload.metadata?.total_book || state.books.length);
+    el("sidebarBookCount").textContent = total.toLocaleString();
+    if (state.books.length) el("resultCount").textContent = `${state.books.length.toLocaleString()} textbooks available`;
+  } catch (error) {
+    console.error(error);
+    el("books").innerHTML = '<div class="empty-state">The textbook library could not be loaded. Refresh the page to try again.</div>';
+    el("resultCount").textContent = "Library unavailable";
+  }
+}
+
+init();
