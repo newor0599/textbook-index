@@ -277,6 +277,13 @@ function setLayout(layout) {
 }
 
 function bindEvents() {
+  // Form pills are present in the HTML, so bind their toggle handlers here.
+  el("gradeFilter").querySelectorAll(".filter-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      toggleFilter("grade", pill.dataset.filterValue, pill);
+    });
+  });
+
   ["search", "sortBy"].forEach((id) => {
     el(id).addEventListener(id === "search" ? "input" : "change", applyFilters);
   });
