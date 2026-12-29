@@ -131,8 +131,12 @@ function applyFilters() {
   const grade = el("gradeFilter").value;
   const type = el("typeFilter").value;
   const syllabus = el("syllabusFilter").value;
-  let results = query && state.fuse
-    ? state.fuse.search(query).map((result) => result.item)
+  const normalizedQuery = query.toLocaleLowerCase();
+  let results = query
+    ? state.fuse
+      ? state.fuse.search(query).map((result) => result.item)
+      : state.books.filter((book) => [book.title, book.type, book.syllabus]
+        .some((value) => String(value || "").toLocaleLowerCase().includes(normalizedQuery)))
     : [...state.books];
 
   if (grade) results = results.filter((book) => String(book.grade) === grade);
@@ -216,6 +220,9 @@ function notify(message) {
 
 function setView(view) {
   state.view = view;
+  document.body.classList.remove("show-detail");
+  el("sidebar").classList.remove("mobile-open");
+  el("menuButton").setAttribute("aria-expanded", "false");
   document.querySelectorAll("[data-view]").forEach((button) => {
     button.classList.toggle("active", button.dataset.view === view);
   });
