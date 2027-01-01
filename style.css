@@ -127,6 +127,10 @@ select { height: 38px; min-width: 160px; padding: 0 32px 0 12px; color: #dce4eb;
 .toast.visible { transform: translate(-50%, 0); opacity: 1; }
 @media (min-width: 1500px) { .book-card { grid-template-columns: 80px minmax(0, 1fr) auto; } .book-cover { width: 80px; height: 112px; } }
 @media (max-width: 1120px) {
+  .toolbar { grid-template-columns: minmax(150px, 1fr) auto auto; gap: 7px; }
+  .toolbar-controls { gap: 6px; }
+  .toolbar-controls .sort-control select { min-width: 125px; max-width: 145px; padding-inline: 8px 24px; }
+  .filter-toggle { padding-inline: 9px; }
   .sidebar { width: 210px; }
   .main { margin-left: 210px; padding-inline: 24px; }
   .workspace { grid-template-columns: minmax(0, 1fr) minmax(285px, .82fr); gap: 12px; }
