@@ -237,8 +237,23 @@ function setDetailLinks(book) {
   el("coverLink").hidden = !book.cover;
 }
 
+function googleDriveFileId(pdfUrl) {
+  if (!pdfUrl) return null;
+
+  try {
+    const url = new URL(pdfUrl);
+    const queryId = url.searchParams.get("id");
+    if (queryId) return queryId;
+
+    const pathMatch = url.pathname.match(/\\/(?:file|document|spreadsheets|presentation)\\/d\\/([^/]+)/);
+    return pathMatch ? pathMatch[1] : null;
+  } catch {
+    return null;
+  }
+}
+
 function bookUrlKey(book) {
-  return book.pdf || bookmarkKey(book);
+  return googleDriveFileId(book.pdf) || bookmarkKey(book);
 }
 
 function updateBookUrl(book) {
@@ -250,9 +265,12 @@ function updateBookUrl(book) {
 
 function findBookFromUrl() {
   const key = new URLSearchParams(window.location.search).get("book");
-  return key ? state.books.find((book) => bookUrlKey(book) === key) || null : null;
-}
+  if (!key) return null;
 
+  return state.books.find((book) =>
+    bookUrlKey(book) === key || book.pdf === key
+  ) || null;
+}
 function select(book, showOnMobile = false, syncUrl = true) {
   if (!book) return;
   state.selected = book;
