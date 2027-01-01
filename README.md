@@ -10,4 +10,6 @@ After the manager of delima2 ended support for the website in favour of delima3,
 What delima online books differs from other online books (anyflip, flipHTML5, scribd) is that its pdf is properly formatted, with proper hyperlink on the index page.
 
 ### AI Usage note
-Because the original project goal doesn't match the current direction, I do not feel like writing the website code myself. Therefore AI generated code is used to accelerate production of a working webpage.
+ALL ARTWORK ARE HUMAN-MADE
+<br><br>
+The original project goal doesn't match the current direction, and it is the least of my interest writing the website code myself. Therefore AI generated code is used to accelerate production of a working webpage.

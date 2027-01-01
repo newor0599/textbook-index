@@ -1,5 +1,5 @@
 const DATA_URL = "scrapper/output.json";
-const FALLBACK_COVER = "nocover.jpg";
+const FALLBACK_COVER = "nocover.png";
 const BOOKMARK_STORAGE_KEY = "textbook-index:bookmarks:v1";
 
 const state = {
