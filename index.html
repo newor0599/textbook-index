@@ -38,10 +38,18 @@
     <section class="toolbar" aria-label="Search and filter textbooks">
       <label class="search-box">
         <span aria-hidden="true">⌕</span>
-        <input id="search" type="search" placeholder="Search by book title..." autocomplete="off">
+        <input id="search" type="search" placeholder="Search textbooks..." autocomplete="off">
         <kbd>/</kbd>
       </label>
-      <div class="filter-panel">
+      <div class="filter-panel" id="filterPanel">
+        <div class="filter-toolbar-control">
+          <button class="filter-toggle" id="filterToggle" type="button" aria-controls="filterContent" aria-expanded="true">
+            <span class="filter-toggle-label">Filters</span>
+            <span class="filter-toggle-icon" aria-hidden="true">⌃</span>
+          </button>
+          <div class="filter-summary" id="appliedFiltersSummary" aria-live="polite" hidden></div>
+        </div>
+        <div class="filter-content" id="filterContent">
         <div class="filter-groups">
           <section class="filter-group" aria-labelledby="formFilterLabel">
             <h3 class="filter-label" id="formFilterLabel">FORM</h3>
@@ -63,22 +71,23 @@
             <div class="filter-pills" id="syllabusFilter" role="group" aria-label="Filter by curriculum"></div>
           </section>
         </div>
-        <div class="filter-controls">
-          <label class="sort-control" for="sortBy">Sort by
-            <select id="sortBy">
-              <option value="default">Default order</option>
-              <option value="title-asc">Title: A–Z</option>
-              <option value="title-desc">Title: Z–A</option>
-              <option value="grade-asc">Form: Low to high</option>
-              <option value="grade-desc">Form: High to low</option>
-              <option value="size-asc">Size: Small to large</option>
-              <option value="size-desc">Size: Large to small</option>
-            </select>
-          </label>
-          <div class="view-switch" role="group" aria-label="Layout">
-            <button class="view-button active" id="listView" aria-label="List view" aria-pressed="true">☷</button>
-            <button class="view-button" id="gridView" aria-label="Grid view" aria-pressed="false">▦</button>
-          </div>
+        </div>
+      </div>
+      <div class="toolbar-controls">
+        <label class="sort-control" for="sortBy">
+          <select id="sortBy" aria-label="Sort textbooks">
+            <option value="default">Sort: Default</option>
+            <option value="title-asc">Title: A–Z</option>
+            <option value="title-desc">Title: Z–A</option>
+            <option value="grade-asc">Form: Low to high</option>
+            <option value="grade-desc">Form: High to low</option>
+            <option value="size-asc">Size: Small to large</option>
+            <option value="size-desc">Size: Large to small</option>
+          </select>
+        </label>
+        <div class="view-switch" role="group" aria-label="Layout">
+          <button class="view-button active" id="listView" aria-label="List view" aria-pressed="true">☷</button>
+          <button class="view-button" id="gridView" aria-label="Grid view" aria-pressed="false">▦</button>
         </div>
       </div>
     </section>

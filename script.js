@@ -99,6 +99,45 @@ function clearFilterSelections() {
   document.querySelectorAll(".filter-pill").forEach((pill) => pill.setAttribute("aria-pressed", "false"));
 }
 
+function updateFilterSummary() {
+  const summary = el("appliedFiltersSummary");
+  summary.replaceChildren();
+
+  const applied = [
+    ...[...state.filters.grade].sort((a, b) => Number(a) - Number(b)).map((value) => `Form ${value}`),
+    ...[...state.filters.type].sort().map((value) => `Type: ${value}`),
+    ...[...state.filters.syllabus].sort().map((value) => `Curriculum: ${value}`),
+  ];
+
+  if (!applied.length) {
+    const empty = document.createElement("span");
+    empty.className = "filter-summary-empty";
+    empty.textContent = "No filters applied";
+    summary.append(empty);
+    return;
+  }
+
+  applied.forEach((label) => {
+    const chip = document.createElement("span");
+    chip.className = "filter-summary-item";
+    chip.textContent = label;
+    summary.append(chip);
+  });
+}
+
+function setFiltersCollapsed(collapsed) {
+  const panel = el("filterPanel");
+  const toggle = el("filterToggle");
+  const summary = el("appliedFiltersSummary");
+
+  panel.classList.toggle("is-collapsed", collapsed);
+  toggle.setAttribute("aria-expanded", String(!collapsed));
+  toggle.querySelector(".filter-toggle-label").textContent = collapsed ? "Show filters" : "Hide filters";
+  toggle.querySelector(".filter-toggle-icon").textContent = collapsed ? "⌄" : "⌃";
+  summary.hidden = !collapsed;
+  updateFilterSummary();
+}
+
 function renderBooks(books) {
   const container = el("books");
   container.replaceChildren();
@@ -187,6 +226,7 @@ function updateCount(books) {
 }
 
 function applyFilters() {
+  updateFilterSummary();
   const query = el("search").value.trim();
   const normalizedQuery = query.toLocaleLowerCase();
   let results = query
@@ -313,6 +353,11 @@ function bindEvents() {
     pill.addEventListener("click", () => {
       toggleFilter("grade", pill.dataset.filterValue, pill);
     });
+  });
+
+  el("filterToggle").addEventListener("click", () => {
+    const collapsed = !el("filterPanel").classList.contains("is-collapsed");
+    setFiltersCollapsed(collapsed);
   });
 
   ["search", "sortBy"].forEach((id) => {
