@@ -41,7 +41,16 @@
         <input id="search" type="search" placeholder="Search by book title..." autocomplete="off">
         <kbd>/</kbd>
       </label>
-      <div class="filter-panel">
+      <div class="filter-panel" id="filterPanel">
+        <div class="filter-panel-header">
+          <span class="filter-panel-title">Filters</span>
+          <button class="filter-toggle" id="filterToggle" type="button" aria-controls="filterContent" aria-expanded="true">
+            <span class="filter-toggle-label">Hide filters</span>
+            <span class="filter-toggle-icon" aria-hidden="true">⌃</span>
+          </button>
+        </div>
+        <div class="filter-summary" id="appliedFiltersSummary" aria-live="polite" hidden></div>
+        <div class="filter-content" id="filterContent">
         <div class="filter-groups">
           <section class="filter-group" aria-labelledby="formFilterLabel">
             <h3 class="filter-label" id="formFilterLabel">FORM</h3>
@@ -79,6 +88,7 @@
             <button class="view-button active" id="listView" aria-label="List view" aria-pressed="true">☷</button>
             <button class="view-button" id="gridView" aria-label="Grid view" aria-pressed="false">▦</button>
           </div>
+        </div>
         </div>
       </div>
     </section>
