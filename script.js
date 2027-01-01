@@ -237,8 +237,26 @@ function setDetailLinks(book) {
   el("coverLink").hidden = !book.cover;
 }
 
-function select(book, showOnMobile = false) {
+function bookUrlKey(book) {
+  return book.pdf || bookmarkKey(book);
+}
+
+function updateBookUrl(book) {
+  const url = new URL(window.location.href);
+  if (book) url.searchParams.set("book", bookUrlKey(book));
+  else url.searchParams.delete("book");
+  window.history.replaceState({}, "", url);
+}
+
+function findBookFromUrl() {
+  const key = new URLSearchParams(window.location.search).get("book");
+  return key ? state.books.find((book) => bookUrlKey(book) === key) || null : null;
+}
+
+function select(book, showOnMobile = false, syncUrl = true) {
+  if (!book) return;
   state.selected = book;
+  if (syncUrl) updateBookUrl(book);
   el("detailCover").src = coverFor(book);
   el("detailCover").alt = `Cover of ${book.title}`;
   el("detailCover").onerror = () => { el("detailCover").onerror = null; el("detailCover").src = FALLBACK_COVER; };
@@ -276,7 +294,6 @@ function select(book, showOnMobile = false) {
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 }
-
 function notify(message) {
   const toast = el("toast");
   toast.textContent = message;
@@ -345,7 +362,7 @@ function bindEvents() {
   });
   el("shareButton").addEventListener("click", async () => {
     if (!state.selected) return;
-    const url = state.selected.pdf || window.location.href;
+    const url = new URL(window.location.href).toString();
     try {
       if (navigator.share) await navigator.share({ title: state.selected.title, url });
       else if (navigator.clipboard) { await navigator.clipboard.writeText(url); notify("Textbook link copied"); }
@@ -353,6 +370,11 @@ function bindEvents() {
     } catch (error) {
       if (error.name !== "AbortError") notify("Unable to share this textbook");
     }
+  });
+  window.addEventListener("popstate", () => {
+    const book = findBookFromUrl();
+    if (book) select(book, true, false);
+    else if (state.books.length) select(state.books[0], false, false);
   });
   el("backToList").addEventListener("click", () => document.body.classList.remove("show-detail"));
   el("menuButton").addEventListener("click", () => {
@@ -384,7 +406,9 @@ async function init() {
       state.fuse = new Fuse(state.books, { keys: ["title", "type", "syllabus"], threshold: .32, ignoreLocation: true });
     }
     populateFilters(state.books);
-    if (state.books.length) select(state.books[0]);
+    const sharedBook = findBookFromUrl();
+    if (sharedBook) select(sharedBook, true, false);
+    else if (state.books.length) select(state.books[0]);
     applyFilters();
     const total = Number(payload.metadata?.total_book || state.books.length);
     el("sidebarBookCount").textContent = total.toLocaleString();
