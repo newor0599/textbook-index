@@ -47,6 +47,18 @@ a { color: inherit; }
 .search-box input::placeholder { color: var(--muted-2); }
 .search-box kbd { padding: 3px 7px; color: var(--muted-2); background: #131a21; border: 1px solid var(--line); border-radius: 5px; font-size: 11px; }
 .filter-panel { display: grid; gap: 13px; padding: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.filter-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.filter-panel-title { color: var(--text); font-size: 13px; font-weight: 700; }
+.filter-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 5px 10px; color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 8px; font-size: 11px; font-weight: 700; }
+.filter-toggle:hover { color: white; background: var(--surface-hover); }
+.filter-toggle-icon { font-size: 14px; line-height: 1; }
+.filter-summary { display: none; flex-wrap: wrap; align-items: center; gap: 7px; }
+.filter-summary-item { padding: 6px 10px; color: #e3edf7; background: var(--accent-soft); border: 1px solid #23506c; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.filter-summary-empty { color: var(--muted); font-size: 11px; }
+.filter-content { display: grid; gap: 13px; }
+.filter-panel.is-collapsed { gap: 10px; }
+.filter-panel.is-collapsed .filter-content { display: none; }
+.filter-panel.is-collapsed .filter-summary:not([hidden]) { display: flex; }
 .filter-groups { display: grid; gap: 13px; }
 .filter-group { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: 12px; }
 .filter-label { margin: 0; padding-top: 8px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .12em; }
