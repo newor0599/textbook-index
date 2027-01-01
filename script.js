@@ -267,9 +267,7 @@ function findBookFromUrl() {
   const key = new URLSearchParams(window.location.search).get("book");
   if (!key) return null;
 
-  return state.books.find((book) =>
-    bookUrlKey(book) === key || book.pdf === key
-  ) || null;
+  return state.books.find((book) => bookUrlKey(book) === key) || null;
 }
 function select(book, showOnMobile = false, syncUrl = true) {
   if (!book) return;
