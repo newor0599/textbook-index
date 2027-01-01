@@ -27,7 +27,7 @@ a { color: inherit; }
   display: flex; flex-direction: column; background: #151c24; border-right: 1px solid #26313c;
 }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; font-size: 14px; line-height: 1.25; font-weight: 700; }
-.brand-mark { display: grid; place-items: center; width: 43px; height: 43px; color: var(--accent); font-size: 36px; line-height: 1; }
+.brand-mark { margin-right: 5px; display: flex; align-items: center; gap: 12px; width: 43px; height: 43px; color: var(--accent); font-size: 36px; line-height: 1; }
 .side-nav { display: grid; gap: 8px; margin-top: 58px; }
 .nav-item, .mobile-nav-item {
   display: flex; align-items: center; gap: 14px; border: 0; color: #c5d0db; background: transparent;
@@ -187,4 +187,7 @@ select { height: 38px; min-width: 160px; padding: 0 32px 0 12px; color: #dce4eb;
   .book-cover { width: 51px; height: 74px; }
   .tag { font-size: 8px; }
   .detail-top { grid-template-columns: 112px minmax(0, 1fr); }
+}
+.icon{
+  max-width:50px;
 }
